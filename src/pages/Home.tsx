@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { get, remove, set } from 'firebase/database';
 import { GoogleAuthProvider, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { auth, r } from '../firebase';
+import { InstallApp } from '../components/InstallApp';
 import { useLive, useToast } from '../hooks';
 import {
   BASE, DAY, KEEP_DAYS, cleanupOldMeetings, createMeeting, deleteMeeting, emailKey, keyToEmail, niceError,
@@ -48,6 +49,7 @@ export function Home({ user }: { user: User }) {
       {user.isAnonymous && (
         <p className="small" style={{ textAlign: 'center', marginTop: 24 }}><a href="#" id="hostSignIn" onClick={signIn}>Host sign-in</a></p>
       )}
+      <InstallApp />
     </div>
   );
 }

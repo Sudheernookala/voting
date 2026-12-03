@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <rect width="512" height="512" rx="112" fill="#ffffff"/>
+ <g transform="translate(256 262) scale(0.92) translate(-256 -262)" stroke-linecap="round" stroke-linejoin="round">
+  <!-- light rays -->
+  <g stroke="#2a7fa3" stroke-width="16" fill="none">
+   <path d="M256 36 v30"/><path d="M196 52 l12 24"/><path d="M316 52 l-12 24"/><path d="M150 92 l24 12"/><path d="M362 92 l-24 12"/>
+  </g>
+  <!-- lid with slot -->
+  <path d="M100 268 L150 214 H362 L412 268 Z" fill="#3b95bb"/>
+  <path d="M168 246 H344" stroke="#1d5f7c" stroke-width="14"/>
+  <!-- ballot paper going into the slot -->
+  <rect x="190" y="112" width="132" height="160" rx="8" fill="#ffffff" stroke="#2a7fa3" stroke-width="16"/>
+  <path d="M220 186 l26 26 l46 -52" fill="none" stroke="#2a7fa3" stroke-width="18"/>
+  <!-- box front -->
+  <rect x="100" y="262" width="312" height="196" rx="10" fill="#2a7fa3"/>
+  <path d="M100 262 H412" stroke="#1d5f7c" stroke-width="8"/>
+ </g></svg>

@@ -142,3 +142,4 @@ input:disabled { background: var(--bg); color: var(--muted); }
 .reveal-name.silver { background: linear-gradient(90deg, #cfd6e6, #ffffff, #cfd6e6); -webkit-background-clip: text; background-clip: text; }
 .podium { list-style: none; padding: 0; margin: 0 0 22px; font-size: clamp(1rem, 3vw, 1.35rem); }
 .podium li { margin: 4px 0; } .podium span { opacity: .7; }
+.logo-img { width: 32px; height: 32px; display: block; }

@@ -235,3 +235,24 @@ test('top 2 with a tie for 2nd shows both as 2nd', async ({ browser }) => {
   await expect(box).toContainText(/2nd: (Beta & Gamma|Gamma & Beta)/);
   await expect(box).toContainText('1 vote each (tie)');
 });
+
+test('install app: button on Android/desktop, instructions on iPhone', async ({ browser }) => {
+  const desktop = await newPage(browser);
+  await desktop.goto('/');
+  await expect(desktop.getByText('Join a vote')).toBeVisible();
+  await expect(desktop.locator('#installApp')).toHaveCount(0); // nothing until the browser says it's installable
+  // simulate Chrome's "can be installed" event
+  await desktop.evaluate(() => {
+    const e = new Event('beforeinstallprompt') as Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+    e.prompt = async () => { (window as any).__prompted = true; };
+    e.userChoice = Promise.resolve({ outcome: 'accepted' });
+    window.dispatchEvent(e);
+  });
+  await desktop.click('#installApp');
+  expect(await desktop.evaluate(() => (window as any).__prompted)).toBe(true);
+  await expect(desktop.locator('#installApp')).toHaveCount(0);
+
+  const iphone = await newPage(browser, true);
+  await iphone.goto('/');
+  await expect(iphone.getByText('Add to Home Screen')).toBeVisible();
+});

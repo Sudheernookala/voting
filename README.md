@@ -107,6 +107,16 @@ Firebase → Authentication → Settings → **Authorized domains**, or Google s
 - **Past meetings:** listed on the home page for signed-in hosts. They're deleted 30 days after creation, so **export the CSV** if you need the results.
   Cleanup runs when a host opens the home page (there's no server to run it on a timer).
 
+## Install as an app (phones and computers)
+LiveVote is an installable web app: it gets a home-screen icon and opens full-screen like a normal app,
+with no app store needed. Updates arrive automatically.
+- **Android (Chrome, Edge, Samsung Internet):** tap **📲 Install app** on the home page, or browser menu ⋮ → **Install app**.
+- **iPhone/iPad:** open the site in **Safari** → **Share** → **Add to Home Screen**. Apple doesn't allow an install button.
+- Links opened inside WhatsApp, Teams or Gmail use a built-in viewer that **can't install apps**. Open the link in Chrome or Safari first.
+- Voting still needs the internet. Participants don't need to install anything: scanning the QR code is enough.
+- Files: `public/manifest.webmanifest` (name, colours, icons), `public/sw.js` (makes it installable, caches the app shell),
+  `public/icons/` (app icons). After changing icons, bump `CACHE` in `sw.js`.
+
 ## Good to know
 - "One vote per person" means one vote per browser. A private window or second phone can vote again. That's fine for internal events, not for high-stakes votes.
 - "Anonymous" hides the name on screen. Firebase still stores votes under a hidden browser ID.

@@ -4,8 +4,10 @@ import { ensureUser } from './firebase';
 import { App } from './App';
 import { ToastProvider } from './hooks';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { captureInstallPrompt } from './components/InstallApp';
 import './index.css';
 
+captureInstallPrompt();
 const root = createRoot(document.getElementById('root')!);
 root.render(<main><div className="empty">Loading…</div></main>);
 
@@ -18,3 +20,8 @@ ensureUser().then(
     </div></main>,
   ),
 );
+
+// Installable app support (production only, so local development always shows fresh code).
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
