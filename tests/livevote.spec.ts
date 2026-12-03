@@ -1,4 +1,5 @@
 import { test, expect, devices, type Browser, type Page } from '@playwright/test';
+import qrcode from 'qrcode-generator';
 
 // End-to-end tests against the local Firebase emulator, using the real security rules.
 // Run: npm run test:e2e
@@ -255,4 +256,51 @@ test('install app: button on Android/desktop, instructions on iPhone', async ({ 
   const iphone = await newPage(browser, true);
   await iphone.goto('/');
   await expect(iphone.getByText('Add to Home Screen')).toBeVisible();
+});
+
+// ---------- QR scanner ----------
+
+/** Replaces the camera with a fake video that shows a QR code for `text` (or makes the camera fail). */
+async function fakeCamera(page: Page, text: string | null) {
+  let dataUrl = '';
+  if (text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); dataUrl = q.createDataURL(8, 4); }
+  await page.addInitScript(([dataUrl]) => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      if (!dataUrl) throw new DOMException('denied', 'NotAllowedError');
+      const img = new Image(); img.src = dataUrl; await img.decode();
+      const c = document.createElement('canvas'); c.width = 640; c.height = 480;
+      const ctx = c.getContext('2d')!;
+      const draw = () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 640, 480); ctx.drawImage(img, 170, 90, 300, 300); requestAnimationFrame(draw); };
+      draw();
+      return c.captureStream(15);
+    };
+  }, [dataUrl]);
+}
+
+test('scan QR code to join: valid code opens the meeting', async ({ browser }) => {
+  const { code } = await hostCreatesMeeting(browser, 'Scan test');
+  const p = await newPage(browser, true);
+  await fakeCamera(p, `https://sudheernookala.github.io/voting/?join=${code}`);
+  await p.goto('/');
+  await p.click('#scanQr');
+  await expect(p.locator('#vname')).toBeVisible({ timeout: 10000 }); // landed on the join screen
+  expect(new URL(p.url()).searchParams.get('join')).toBe(code);
+  await expect(p.getByText('Scan test')).toBeVisible();
+});
+
+test('scan QR code: other websites are refused, blocked camera explains itself', async ({ browser }) => {
+  const p = await newPage(browser, true);
+  await fakeCamera(p, 'https://evil.example.com/login');
+  await p.goto('/');
+  await p.click('#scanQr');
+  await expect(p.locator('#scanHint')).toHaveText(/isn’t a LiveVote QR code/, { timeout: 10000 });
+  expect(new URL(p.url()).hostname).toBe('127.0.0.1'); // stayed in the app
+  await p.click('#scanClose');
+  await expect(p.locator('.scanner')).toHaveCount(0);
+
+  const q = await newPage(browser, true);
+  await fakeCamera(q, null);
+  await q.goto('/');
+  await q.click('#scanQr');
+  await expect(q.getByText('Camera access is blocked')).toBeVisible();
 });

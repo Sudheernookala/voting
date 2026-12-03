@@ -1,8 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { get, remove, set } from 'firebase/database';
 import { GoogleAuthProvider, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { auth, r } from '../firebase';
 import { InstallApp } from '../components/InstallApp';
+import { QrScanner } from '../components/QrScanner';
 import { useLive, useToast } from '../hooks';
 import {
   BASE, DAY, KEEP_DAYS, cleanupOldMeetings, createMeeting, deleteMeeting, emailKey, keyToEmail, niceError,
@@ -35,7 +36,7 @@ export function Home({ user }: { user: User }) {
     <div className="narrow">
       <div className="hero">
         <h1>Live voting for your meeting</h1>
-        <p className="muted">{isHost ? 'Create a meeting, share the QR code, and watch votes arrive in real time.' : 'Enter the code from your host to join.'}</p>
+        <p className="muted">{isHost ? 'Create a meeting, share the QR code, and watch votes arrive in real time.' : 'Scan the host’s QR code or enter the code to join.'}</p>
       </div>
       {isHost && <><CreateMeeting user={user} /><MyMeetings user={user} /><ManageHosts user={user} /></>}
       <JoinCard />
@@ -56,15 +57,22 @@ export function Home({ user }: { user: User }) {
 
 function JoinCard() {
   const [code, setCode] = useState('');
+  const [scanning, setScanning] = useState(false);
+  const go = (c: string) => { location.href = `${BASE}?join=${c.trim().toUpperCase()}`; };
+  const onScanned = useCallback((c: string) => { setScanning(false); go(c); }, []);
   return (
     <div className="card">
       <h2>Join a vote</h2>
-      <form id="joinForm" className="row" onSubmit={e => { e.preventDefault(); location.href = `${BASE}?join=${code.trim().toUpperCase()}`; }}>
-        <input id="jcode" placeholder="Enter 6-letter code" maxLength={6} required value={code} onChange={e => setCode(e.target.value)}
+      <button type="button" className="btn block scan-btn" id="scanQr" onClick={() => setScanning(true)}>
+        <span aria-hidden style={{ fontSize: '1.3rem' }}>📷</span> Scan QR code
+      </button>
+      <p className="or" style={{ margin: '10px 0' }}>or enter the code</p>
+      <form id="joinForm" className="row" onSubmit={e => { e.preventDefault(); go(code); }}>
+        <input id="jcode" placeholder="6-letter code" maxLength={6} required value={code} onChange={e => setCode(e.target.value)}
           style={{ flex: 1, textTransform: 'uppercase', letterSpacing: '.15em' }} />
-        <button className="btn">Join</button>
+        <button className="btn ghost">Join</button>
       </form>
-      <p className="small muted" style={{ margin: '8px 0 0' }}>Or scan the QR code shown by the host.</p>
+      {scanning && <QrScanner onCode={onScanned} onClose={() => setScanning(false)} />}
     </div>
   );
 }

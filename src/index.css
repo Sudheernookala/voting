@@ -143,3 +143,14 @@ input:disabled { background: var(--bg); color: var(--muted); }
 .podium { list-style: none; padding: 0; margin: 0 0 22px; font-size: clamp(1rem, 3vw, 1.35rem); }
 .podium li { margin: 4px 0; } .podium span { opacity: .7; }
 .logo-img { width: 32px; height: 32px; display: block; }
+/* QR scanner */
+.scan-btn { padding: 14px 18px; font-size: 1.05rem; }
+.scanner { position: fixed; inset: 0; z-index: 70; background: #000; display: grid; place-items: center; }
+.scanner-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scanner-frame { position: relative; width: min(70vw, 300px); aspect-ratio: 1; border-radius: 20px;
+  box-shadow: 0 0 0 100vmax rgba(0,0,0,.55); border: 3px solid #fff; }
+.scanner-hint { position: absolute; left: 16px; right: 16px; bottom: 110px; text-align: center; color: #fff;
+  font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.8); margin: 0; }
+.scanner-msg { color: #fff; text-align: center; padding: 0 24px; max-width: 420px; }
+.scanner-close { position: absolute; bottom: max(32px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  background: #fff; color: var(--text); min-width: 160px; }

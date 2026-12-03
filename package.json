@@ -12,6 +12,7 @@
   "dependencies": {
     "canvas-confetti": "1.9.4",
     "firebase": "12.19.0",
+    "jsqr": "1.4.0",
     "qrcode-generator": "2.0.4",
     "react": "19.2.9",
     "react-dom": "19.2.9"

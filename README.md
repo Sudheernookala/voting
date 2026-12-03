@@ -97,6 +97,9 @@ Firebase → Authentication → Settings → **Authorized domains**, or Google s
 ## Using it
 - **Host:** open the site → **Host sign-in** → **Create meeting**. Share the QR code. Add categories and start voting.
   Click **🏆 Reveal winner** to close voting and show the winner on every screen. **Reveal again** replays it, and **Reopen** clears it.
+- **Scan to join (in the app):** the home page has a **📷 Scan QR code** button that opens the camera and joins as soon as it sees a
+  LiveVote QR code. It only accepts LiveVote join codes, so a QR code for another website is refused instead of opened.
+  Phones' own camera apps work too.
 - **Participants:** scan the QR code, then type a name or tick **Join anonymously**. Keep the page open; votes, reveals and feedback forms appear automatically.
 - **Multiple choice:** "Each voter can choose: Up to N options" (2–10). Percentages mean "share of voters who picked it", so they can add up to more than 100%.
   The results show the **top N** (e.g. 🥇 1st and 🥈 2nd for "up to 2"), and **Reveal top N** announces them in reverse order:
