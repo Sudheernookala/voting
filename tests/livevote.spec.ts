@@ -364,7 +364,9 @@ test("announce (host's choice) is separate: own countdown, doesn't touch voting 
   // countdown then the chosen name on every screen, no vote numbers
   await expect(a.locator('.reveal.announce')).toContainText('And the winner is…');
   await expect(a.locator('.reveal.announce .reveal-name')).toHaveText('Kiran', { timeout: 8000 });
-  await expect(a.locator('.reveal.announce svg[aria-label="Baby girl"]')).toBeVisible(); // baby girl picture instead of the cup
+  const photo = a.locator('.reveal.announce img.reveal-photo');
+  await expect(photo).toBeVisible();                                         // baby girl picture instead of the cup
+  expect(await photo.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true); // image actually loaded
   await expect(a.locator('.reveal.announce')).not.toContainText('vote');
   await a.locator('.reveal').getByRole('button', { name: 'Close' }).click();
   await expect(a.locator('#announcements')).toContainText('Best Speaker: Kiran');

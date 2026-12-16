@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import confetti from 'canvas-confetti';
 import type { Category } from '../lib';
-import { BabyGirl } from './BabyGirl';
+
+const PHOTO = `${import.meta.env.BASE_URL}images/baby-girl.jpg`;
 
 // Separate copy of the reveal screen, for the host's own choice. It has its own data (`announce`)
 // and never touches voting or the vote-based reveal.
@@ -57,11 +58,12 @@ export function AnnounceOverlay({ cat, serverNow, onClose }: { cat: Category; se
           </>
         ) : (
           <div className="reveal-step">
-            <BabyGirl className="reveal-baby" />
+            <img className="reveal-photo" src={PHOTO} alt="Baby girl" />
             <p className="reveal-name">{name}</p>
             <div style={{ height: 22 }} />
           </div>
         )}
+        {!done && <img src={PHOTO} alt="" hidden />}{/* starts loading during the countdown */}
         {done && <button className="btn ghost" onClick={onClose} autoFocus>Close</button>}
       </div>
     </div>
