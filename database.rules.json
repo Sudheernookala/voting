@@ -136,6 +136,18 @@
                   }
                 }
               }
+            },
+            "announce": {
+              ".validate": "newData.hasChildren(['at', 'winner'])",
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "winner": {
+                ".validate": "newData.isString() && newData.parent().parent().child('options/' + newData.val()).exists()"
+              },
+              "$other": {
+                ".validate": false
+              }
             }
           }
         },

@@ -4,6 +4,7 @@ import type { User } from 'firebase/auth';
 import { r } from '../firebase';
 import { useLive, useServerNow, useToast } from '../hooks';
 import { RevealOverlay, useRevealQueue } from '../components/RevealOverlay';
+import { AnnounceOverlay, useAnnounceQueue } from '../components/AnnounceOverlay';
 import {
   BASE, initials, maxPicks, medal, niceError, ordinal, picksOf, sortedOptions, validName,
   type Ballot, type Category, type Feedback, type FeedbackResponse, type MeetingSettings, type Voter,
@@ -82,6 +83,7 @@ function Voting({ base, uid, title, me }: { base: string; uid: string; title: st
   const myResponse = useLive<FeedbackResponse | null>(feedback?.round ? `${base}/responses/${feedback.round}/${uid}` : null, null);
   const serverNow = useServerNow();
   const reveal = useRevealQueue(categories, serverNow);
+  const announcement = useAnnounceQueue(categories, serverNow);
   const [fbHidden, setFbHidden] = useState<string | null>(null); // round the person clicked "Later" on
   const [fbThanks, setFbThanks] = useState<string | null>(null); // round we're showing "Thank you" for
 
@@ -115,6 +117,15 @@ function Voting({ base, uid, title, me }: { base: string; uid: string; title: st
       )}
       {open.map(([cid, c]) => <VoteCard key={cid} base={base} uid={uid} cid={cid} cat={c} ballot={ballot[cid]} />)}
 
+      {cats.some(([, c]) => c.announce) && (
+        <div className="card small" id="announcements">
+          <b>🎤 Announcements</b>
+          {cats.filter(([, c]) => c.announce).map(([cid, c]) => (
+            <div key={cid} className="winner announced" style={{ marginTop: 8 }}>{c.title}: {c.options?.[c.announce!.winner]?.label}</div>
+          ))}
+        </div>
+      )}
+
       {closed.length > 0 && <h3 className="muted" style={{ marginTop: 20 }}>Closed</h3>}
       {closed.map(([cid, c]) => {
         const mine = picksOf(ballot[cid]).map(id => c.options?.[id]?.label).filter(Boolean);
@@ -135,6 +146,7 @@ function Voting({ base, uid, title, me }: { base: string; uid: string; title: st
       {showFb && <FeedbackOverlay base={base} uid={uid} me={me} feedback={feedback!} onLater={() => setFbHidden(feedback!.round)}
         onSending={() => setFbThanks(feedback!.round)} onDone={() => setFbThanks(null)} />}
       {reveal.cat && <RevealOverlay cat={reveal.cat} serverNow={serverNow} onClose={reveal.close} />}
+      {!reveal.cat && announcement.cat && <AnnounceOverlay cat={announcement.cat} serverNow={serverNow} onClose={announcement.close} />}
     </div>
   );
 }

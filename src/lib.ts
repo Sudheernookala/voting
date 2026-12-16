@@ -1,4 +1,4 @@
-import { get, query, orderByValue, endAt, limitToFirst, serverTimestamp, update } from 'firebase/database';
+import { get, query, orderByValue, endAt, limitToFirst, serverTimestamp, set, update } from 'firebase/database';
 import type { User } from 'firebase/auth';
 import { r } from './firebase';
 
@@ -11,11 +11,14 @@ export interface Reveal {
   at: number; winners: string[]; votes: number; voters: number;
   places?: Place[];        // multiple choice: top N (1st, 2nd, ...)
 }
+/** Host's own choice, shown with a countdown. Separate from `reveal` (which comes from votes). */
+export interface Announce { at: number; winner: string }
 export interface Category {
   title: string; status: Status; createdAt: number;
   options: Record<string, Option>;
   multi?: number;          // max picks per voter (absent = single choice)
   reveal?: Reveal;         // set when the host reveals the winner
+  announce?: Announce;     // set when the host announces their own choice
 }
 export interface Voter { name: string; joinedAt: number; anon?: boolean }
 export interface Feedback { status: 'open' | 'closed'; round: string; question: string }
@@ -128,6 +131,10 @@ export const placesToShow = (c: Category) => maxPicks(c);
 
 export const ordinal = (n: number) => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 export const medal = (place: number) => ['🥇', '🥈', '🥉'][place - 1] || '🏅';
+
+/** Host's choice: plays the countdown on every screen and shows the selected name. Doesn't change voting. */
+export const announceWinner = (code: string, catId: string, optionId: string) =>
+  set(r(`meetings/${code}/categories/${catId}/announce`), { at: serverTimestamp(), winner: optionId });
 
 /** Closes voting and publishes the result, which triggers the reveal animation on every screen. */
 export const revealWinner = (code: string, catId: string, cat: Category, res: Results) => {

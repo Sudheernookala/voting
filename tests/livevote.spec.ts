@@ -344,3 +344,62 @@ test('names are mandatory unless the host allows anonymous voting', async ({ bro
   await q.click('#nameForm button');
   await expect(q.getByText('Hi, Ravi')).toBeVisible();
 });
+
+test("announce (host's choice) is separate: own countdown, doesn't touch voting or the reveal", async ({ browser }) => {
+  const { host, code } = await hostCreatesMeeting(browser, 'Jury awards');
+  await addCategory(host, 'Best Speaker', 'Kiran, Priya, John');
+  const a = await joinAs(browser, code, 'Asha');
+  const b = await joinAs(browser, code, 'Ravi');
+  await vote(a, 'Best Speaker', ['Priya']);
+  await vote(b, 'Best Speaker', ['Priya']);
+
+  const c = card(host, 'Best Speaker');
+  await c.locator('[data-announce]').click();
+  await c.locator('.announce-opt', { hasText: 'Kiran' }).click();
+  let warning = '';
+  host.once('dialog', d => { warning = d.message(); d.accept(); });
+  await c.locator('[data-announce-go]').click();
+  await expect.poll(() => warning).toContain('The voting leader is Priya');
+
+  // countdown then the chosen name on every screen, no vote numbers
+  await expect(a.locator('.reveal.announce')).toContainText('And the winner is…');
+  await expect(a.locator('.reveal.announce .reveal-name')).toHaveText('Kiran', { timeout: 8000 });
+  await expect(a.locator('.reveal.announce')).not.toContainText('vote');
+  await a.locator('.reveal').getByRole('button', { name: 'Close' }).click();
+  await expect(a.locator('#announcements')).toContainText('Best Speaker: Kiran');
+
+  // nothing else changed: still live, same results, no "Winner revealed"
+  await expect(c.locator('.badge.open')).toBeVisible();
+  await expect(c.getByText('Leading: Priya with 2 votes')).toBeVisible();
+  await expect(c.getByText('Winner revealed')).toHaveCount(0);
+  await expect(c.locator('.winner.announced')).toContainText('Announced: Kiran');
+
+  // the normal reveal still works exactly as before and shows the vote winner
+  await host.locator('.reveal').getByRole('button', { name: 'Close' }).click({ timeout: 8000 });
+  host.once('dialog', d => d.accept());
+  await c.locator('[data-reveal]').click();
+  await expect(a.locator('.reveal:not(.announce) .reveal-name')).toHaveText('Priya', { timeout: 8000 });
+  await expect(a.locator('.reveal:not(.announce)')).toContainText('2 votes · 2 voters took part');
+
+  // a participant can't announce
+  const id = await c.locator('[data-announce]').getAttribute('data-announce');
+  expect(await tryDb(b, `(d, db, uid, a) => d.set(d.ref(db, a), { at: 1, winner: 'x' })`, `meetings/${code}/categories/${id}/announce`)).toBe('DENIED');
+});
+
+test('announce works for a category that was never opened for voting', async ({ browser }) => {
+  const { host, code } = await hostCreatesMeeting(browser, 'Special mention');
+  await host.fill('#ctitle', 'Lifetime Achievement');
+  await host.fill('#opt', 'Meena, Tom');
+  await host.click('#addOpt');
+  await host.click('[data-open="0"]');                      // draft
+  const p = await joinAs(browser, code, 'Asha');
+  const c = card(host, 'Lifetime Achievement');
+  await c.locator('[data-announce]').click();
+  await c.locator('.announce-opt', { hasText: 'Meena' }).click();
+  host.once('dialog', d => d.accept());
+  await c.locator('[data-announce-go]').click();
+  await expect(p.locator('.reveal.announce .reveal-name')).toHaveText('Meena', { timeout: 8000 });
+  await p.locator('.reveal').getByRole('button', { name: 'Close' }).click();
+  await expect(p.locator('#announcements')).toContainText('Lifetime Achievement: Meena');
+  await expect(c.locator('.badge.draft')).toBeVisible();   // still a draft: voting untouched
+});
