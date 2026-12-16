@@ -364,6 +364,7 @@ test("announce (host's choice) is separate: own countdown, doesn't touch voting 
   // countdown then the chosen name on every screen, no vote numbers
   await expect(a.locator('.reveal.announce')).toContainText('And the winner is…');
   await expect(a.locator('.reveal.announce .reveal-name')).toHaveText('Kiran', { timeout: 8000 });
+  await expect(a.locator('.reveal.announce svg[aria-label="Baby girl"]')).toBeVisible(); // baby girl picture instead of the cup
   await expect(a.locator('.reveal.announce')).not.toContainText('vote');
   await a.locator('.reveal').getByRole('button', { name: 'Close' }).click();
   await expect(a.locator('#announcements')).toContainText('Best Speaker: Kiran');
@@ -380,6 +381,7 @@ test("announce (host's choice) is separate: own countdown, doesn't touch voting 
   await c.locator('[data-reveal]').click();
   await expect(a.locator('.reveal:not(.announce) .reveal-name')).toHaveText('Priya', { timeout: 8000 });
   await expect(a.locator('.reveal:not(.announce)')).toContainText('2 votes · 2 voters took part');
+  await expect(a.locator('.reveal:not(.announce) .reveal-trophy')).toHaveText('🏆'); // the normal reveal keeps its cup
 
   // a participant can't announce
   const id = await c.locator('[data-announce]').getAttribute('data-announce');

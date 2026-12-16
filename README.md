@@ -116,7 +116,7 @@ Firebase → Authentication → Settings → **Authorized domains**, or Google s
 
 ## Announce (host's choice), separate from Reveal
 Each category also has **🎤 Announce…**, a separate copy of the reveal screen. Pick any name and click **Announce winner**:
-every screen shows "And the winner is… 3, 2, 1" then that name with confetti, **whatever the votes say**.
+every screen shows "And the winner is… 3, 2, 1" then a baby girl illustration and that name with confetti, **whatever the votes say**.
 - It doesn't touch voting or results: the category stays open, closed or draft as it was, and **🏆 Reveal winner** still works exactly as before.
 - It works for categories never opened for voting (jury awards, special mentions).
 - No vote numbers are shown. You get a warning if your pick isn't the voting leader. Participants see it under **🎤 Announcements**.
