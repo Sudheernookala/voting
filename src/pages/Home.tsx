@@ -80,11 +80,12 @@ function JoinCard() {
 function CreateMeeting({ user }: { user: User }) {
   const toast = useToast();
   const [title, setTitle] = useState('');
+  const [allowAnon, setAllowAnon] = useState(false);
   const [busy, setBusy] = useState(false);
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true);
     try {
-      const { code, key } = await createMeeting(user, title.trim().slice(0, 100));
+      const { code, key } = await createMeeting(user, title.trim().slice(0, 100), { allowAnon });
       localStorage.setItem('hostKey:' + code, key);
       location.href = `${BASE}?host=${code}&key=${key}`;
     } catch (err) { toast(niceError(err), true); setBusy(false); }
@@ -95,6 +96,10 @@ function CreateMeeting({ user }: { user: User }) {
       <form id="createForm" onSubmit={submit}>
         <label htmlFor="mtitle">Meeting name</label>
         <input id="mtitle" placeholder="e.g. Annual Awards Night 2026" maxLength={100} required value={title} onChange={e => setTitle(e.target.value)} />
+        <label className="check"><input type="checkbox" id="mAllowAnon" checked={allowAnon} onChange={e => setAllowAnon(e.target.checked)} /> Allow anonymous voting</label>
+        <p className="small muted" style={{ margin: 0 }}>
+          {allowAnon ? 'Participants may join without a name (shown to you as “Anonymous”).' : 'Every participant must enter their name.'} You can change this later.
+        </p>
         <div style={{ height: 14 }} />
         <button className="btn block" disabled={busy}>{busy ? 'Creating…' : 'Create meeting'}</button>
       </form>

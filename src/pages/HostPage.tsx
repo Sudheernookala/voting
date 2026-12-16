@@ -8,7 +8,7 @@ import { RevealOverlay, useRevealQueue } from '../components/RevealOverlay';
 import { People } from '../components/People';
 import {
   BASE, computeResults, exportCsv, maxPicks, medal, niceError, ordinal, placesToShow, plural, randHex, rankPlaces, revealWinner,
-  type Ballot, type Category, type Feedback, type FeedbackResponse, type Voter,
+  type Ballot, type Category, type Feedback, type FeedbackResponse, type MeetingSettings, type Voter,
 } from '../lib';
 
 export function HostPage({ user, code, urlKey }: { user: User; code: string; urlKey: string | null }) {
@@ -41,6 +41,7 @@ function Dashboard({ code, hostKey }: { code: string; hostKey: string }) {
   const ballots = useLive<Record<string, Record<string, Ballot>>>(`${base}/ballots`, {});
   const responses = useLive<Record<string, Record<string, FeedbackResponse>>>(`${base}/responses`, {});
   const online = useLive<Record<string, boolean>>(`${base}/online`, {});
+  const settings = useLive<MeetingSettings>(`${base}/settings`, {});
   const serverNow = useServerNow();
   const reveal = useRevealQueue(categories, serverNow);
 
@@ -52,7 +53,7 @@ function Dashboard({ code, hostKey }: { code: string; hostKey: string }) {
   return (
     <div className="host-grid">
       <aside>
-        <ShareCard code={code} title={info.title} voters={voters} onlineCount={Object.keys(online).length} />
+        <ShareCard code={code} title={info.title} voters={voters} onlineCount={Object.keys(online).length} settings={settings} />
         <CategoryForm code={code} />
         <FeedbackControls code={code} feedback={feedback} />
         <div className="card small">
@@ -85,7 +86,10 @@ function CopyButton({ text, label, done }: { text: string; label: string; done: 
   return <button className="btn sm ghost" onClick={() => navigator.clipboard.writeText(text).then(() => toast(done), () => toast(text))}>{label}</button>;
 }
 
-function ShareCard({ code, title, voters, onlineCount }: { code: string; title?: string; voters: Record<string, Voter>; onlineCount: number }) {
+function ShareCard({ code, title, voters, onlineCount, settings }: {
+  code: string; title?: string; voters: Record<string, Voter>; onlineCount: number; settings: MeetingSettings;
+}) {
+  const toast = useToast();
   const joinUrl = `${BASE}?join=${code}`;
   const qr = useMemo(() => { const q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); return q; }, [joinUrl]);
   const list = Object.values(voters);
@@ -104,6 +108,13 @@ function ShareCard({ code, title, voters, onlineCount }: { code: string; title?:
         <div className="stat"><b id="sJoined">{list.length}</b><span className="small muted">joined</span></div>
         <div className="stat"><b id="sOnline">{onlineCount}</b><span className="small muted">online now</span></div>
       </div>
+      <label className="check toggle-row">
+        <input type="checkbox" id="allowAnon" checked={!!settings.allowAnon}
+          onChange={e => set(r(`meetings/${code}/settings/allowAnon`), e.target.checked)
+            .then(() => toast(e.target.checked ? 'Anonymous voting allowed' : 'Names are now required for new participants'))
+            .catch(err => toast(niceError(err), true))} />
+        Allow anonymous voting
+      </label>
       <details><summary>Who has joined</summary>
         <ul className="voter-list" id="joinedList">
           {list.filter(v => !v.anon).map((v, i) => <li key={i}>{v.name}</li>)}

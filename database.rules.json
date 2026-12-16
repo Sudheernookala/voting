@@ -47,6 +47,16 @@
             ".validate": false
           }
         },
+        "settings": {
+          ".read": "auth != null",
+          ".write": "auth != null && newData.parent().child('hosts/' + auth.uid).exists()",
+          "allowAnon": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
         "hosts": {
           "$uid": {
             ".read": "auth != null && auth.uid === $uid",
@@ -136,7 +146,7 @@
             ".write": "auth != null && auth.uid === $uid && root.child('meetings/' + $code + '/info').exists()",
             ".validate": "newData.hasChildren(['name', 'joinedAt'])",
             "name": {
-              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40 && newData.val().replace(' ', '').length > 0"
             },
             "joinedAt": {
               ".validate": "newData.isNumber()"
@@ -145,7 +155,7 @@
               ".validate": false
             },
             "anon": {
-              ".validate": "newData.isBoolean()"
+              ".validate": "newData.isBoolean() && (newData.val() === false || root.child('meetings/' + $code + '/settings/allowAnon').val() === true)"
             }
           }
         },

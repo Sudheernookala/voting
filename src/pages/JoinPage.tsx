@@ -5,8 +5,8 @@ import { r } from '../firebase';
 import { useLive, useServerNow, useToast } from '../hooks';
 import { RevealOverlay, useRevealQueue } from '../components/RevealOverlay';
 import {
-  BASE, initials, maxPicks, medal, niceError, ordinal, picksOf, sortedOptions,
-  type Ballot, type Category, type Feedback, type FeedbackResponse, type Voter,
+  BASE, initials, maxPicks, medal, niceError, ordinal, picksOf, sortedOptions, validName,
+  type Ballot, type Category, type Feedback, type FeedbackResponse, type MeetingSettings, type Voter,
 } from '../lib';
 
 export function JoinPage({ user, code }: { user: User; code: string }) {
@@ -30,32 +30,46 @@ export function JoinPage({ user, code }: { user: User; code: string }) {
 }
 
 function NameForm({ base, uid, title, onJoined }: { base: string; uid: string; title: string; onJoined: (v: Voter) => void }) {
+  const settings = useLive<MeetingSettings>(`${base}/settings`, {});
+  const allowAnon = !!settings.allowAnon;
   const [name, setName] = useState(() => localStorage.getItem('voterName') || '');
-  const [anon, setAnon] = useState(false);
+  const [anonChecked, setAnon] = useState(false);
+  const anon = allowAnon && anonChecked; // if the host turns anonymous off, the tick no longer counts
   const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const n = anon ? 'Anonymous' : name.trim().slice(0, 40);
-    if (!n) return;
+    const n = anon ? 'Anonymous' : name.trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (!anon && !validName(n)) { setErr('Please enter your name.'); return; }
+    setBusy(true); setErr('');
     try {
       await set(r(`${base}/voters/${uid}`), { name: n, joinedAt: serverTimestamp(), ...(anon ? { anon: true } : {}) });
       if (!anon) localStorage.setItem('voterName', n);
       onJoined({ name: n, joinedAt: Date.now(), anon });
-    } catch (e2) { setErr(niceError(e2)); }
+    } catch (e2) {
+      setBusy(false);
+      setErr(niceError(e2) === 'Not allowed' && anonChecked ? 'Anonymous voting was just turned off by the host. Please enter your name.' : niceError(e2));
+    }
   };
   return (
     <div className="narrow card">
       <p className="muted small" style={{ margin: 0 }}>You're joining</p>
       <h1>{title}</h1>
-      <form id="nameForm" onSubmit={submit}>
-        <label htmlFor="vname">Your name</label>
+      <form id="nameForm" onSubmit={submit} noValidate>
+        <label htmlFor="vname">Your name{!anon && <span className="req" aria-hidden> *</span>}</label>
         <input id="vname" placeholder="Enter your name" maxLength={40} required={!anon} disabled={anon} autoFocus
-          value={name} onChange={e => setName(e.target.value)} />
-        <label className="check"><input type="checkbox" id="vanon" checked={anon} onChange={e => setAnon(e.target.checked)} /> Join anonymously</label>
-        <p className="small muted" style={{ margin: 0 }}>The host sees “Anonymous” instead of your name. You can still vote only once.</p>
-        {err && <p style={{ color: 'var(--red)' }}>{err}</p>}
+          aria-invalid={!!err && !anon} aria-describedby={err ? 'nameErr' : undefined}
+          value={name} onChange={e => { setName(e.target.value); if (err) setErr(''); }} />
+        {allowAnon && (
+          <>
+            <label className="check"><input type="checkbox" id="vanon" checked={anonChecked} onChange={e => { setAnon(e.target.checked); setErr(''); }} /> Join anonymously</label>
+            <p className="small muted" style={{ margin: 0 }}>The host sees “Anonymous” instead of your name. You can still vote only once.</p>
+          </>
+        )}
+        {err && <p id="nameErr" role="alert" style={{ color: 'var(--red)', margin: '8px 0 0' }}>{err}</p>}
         <div style={{ height: 14 }} />
-        <button className="btn block">Join voting</button>
+        <button className="btn block" disabled={busy}>{busy ? 'Joining…' : 'Join voting'}</button>
       </form>
     </div>
   );

@@ -23,6 +23,10 @@ export interface FeedbackResponse { name: string; q: string; at: number; rating?
 /** Option id (single choice) or { s0: id, s1: id, ... } (multiple choice). */
 export type Ballot = string | Record<string, string>;
 export interface HostMeeting { title: string; key: string; createdAt: number }
+/** Per-meeting options the host controls. */
+export interface MeetingSettings { allowAnon?: boolean }
+/** A name must contain at least one visible character (same check as the security rules). */
+export const validName = (s: string) => s.replace(/ /g, '').length > 0;
 
 // ---------- small helpers ----------
 export const KEEP_DAYS = 30;
@@ -68,7 +72,7 @@ export function computeResults(cat: Category, catId: string, ballots: Record<str
 }
 
 // ---------- meetings ----------
-export async function createMeeting(user: User, title: string) {
+export async function createMeeting(user: User, title: string, settings: MeetingSettings = {}) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => chars[b % chars.length]).join('');
@@ -79,6 +83,7 @@ export async function createMeeting(user: User, title: string) {
         [`hostSecrets/${code}`]: key,
         [`meetings/${code}/hosts/${user.uid}`]: key,
         [`meetings/${code}/info`]: { title, createdAt: serverTimestamp() },
+        [`meetings/${code}/settings`]: { allowAnon: !!settings.allowAnon },
         [`meetingIndex/${code}`]: serverTimestamp(),
         [`hostMeetings/${emailKey(user.email!)}/${code}`]: { title, key, createdAt: serverTimestamp() },
       });

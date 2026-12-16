@@ -154,3 +154,6 @@ input:disabled { background: var(--bg); color: var(--muted); }
 .scanner-msg { color: #fff; text-align: center; padding: 0 24px; max-width: 420px; }
 .scanner-close { position: absolute; bottom: max(32px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
   background: #fff; color: var(--text); min-width: 160px; }
+.req { color: var(--red); }
+input[aria-invalid="true"] { border-color: var(--red); }
+.toggle-row { justify-content: center; font-weight: 600; font-size: .92rem; margin: 12px 0 0; }

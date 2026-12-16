@@ -32,10 +32,11 @@ function tryDb(page: Page, fn: string, arg: unknown = null): Promise<string> {
   }, [fn, arg] as const);
 }
 
-async function hostCreatesMeeting(browser: Browser, title: string) {
+async function hostCreatesMeeting(browser: Browser, title: string, { allowAnon = false } = {}) {
   const host = await newPage(browser);
   await signInGoogle(host, 'host@example.com');
   await host.fill('#mtitle', title);
+  if (allowAnon) await host.check('#mAllowAnon');
   await host.click('#createForm button');
   await host.waitForURL(/host=/);
   return { host, code: new URL(host.url()).searchParams.get('host')! };
@@ -88,7 +89,7 @@ test('only listed hosts can create meetings', async ({ browser }) => {
 });
 
 test('voting: single, multiple choice and anonymous, then reveal the winner', async ({ browser }) => {
-  const { host, code } = await hostCreatesMeeting(browser, 'Awards Night');
+  const { host, code } = await hostCreatesMeeting(browser, 'Awards Night', { allowAnon: true });
   await addCategory(host, 'Best Speaker', 'Kiran, Priya, John');
   await addCategory(host, 'Best Team Players', 'Asha, Ravi, Meena, Tom', 2);
   await expect(host.getByText('Multiple choice: up to 2 per person')).toBeVisible();
@@ -303,4 +304,43 @@ test('scan QR code: other websites are refused, blocked camera explains itself',
   await q.goto('/');
   await q.click('#scanQr');
   await expect(q.getByText('Camera access is blocked')).toBeVisible();
+});
+
+test('names are mandatory unless the host allows anonymous voting', async ({ browser }) => {
+  const { host, code } = await hostCreatesMeeting(browser, 'Names required'); // anonymous off by default
+  await expect(host.locator('#allowAnon')).not.toBeChecked();
+
+  const p = await newPage(browser, true);
+  await p.goto(`/?join=${code}`);
+  await expect(p.locator('#vname')).toBeVisible();
+  await expect(p.locator('#vanon')).toHaveCount(0);            // no anonymous option
+  await p.click('#nameForm button');                           // empty name
+  await expect(p.getByText('Please enter your name.')).toBeVisible();
+  await p.fill('#vname', '    ');                              // spaces only
+  await p.click('#nameForm button');
+  await expect(p.getByText('Please enter your name.')).toBeVisible();
+  await expect(p.getByText(/Hi/)).toHaveCount(0);              // still on the name screen
+
+  // bypassing the screen doesn't work either
+  const base = `meetings/${code}`;
+  expect(await tryDb(p, `(d, db, uid, a) => d.set(d.ref(db, a + '/voters/' + uid), { name: 'Anonymous', anon: true, joinedAt: 1 })`, base)).toBe('DENIED');
+  expect(await tryDb(p, `(d, db, uid, a) => d.set(d.ref(db, a + '/voters/' + uid), { name: '   ', joinedAt: 1 })`, base)).toBe('DENIED');
+  expect(await tryDb(p, `(d, db, uid, a) => d.set(d.ref(db, a + '/settings/allowAnon'), true)`, base)).toBe('DENIED'); // only the host may change it
+
+  // host switches anonymous on: the option appears live on the participant's screen
+  await host.check('#allowAnon');
+  await expect(p.locator('#vanon')).toBeVisible();
+  await p.check('#vanon');
+  await p.click('#nameForm button');
+  await expect(p.getByText('voting anonymously')).toBeVisible();
+
+  // host switches it off again: new participants must give a name
+  await host.uncheck('#allowAnon');
+  const q = await newPage(browser, true);
+  await q.goto(`/?join=${code}`);
+  await expect(q.locator('#vname')).toBeVisible();
+  await expect(q.locator('#vanon')).toHaveCount(0);
+  await q.fill('#vname', 'Ravi');
+  await q.click('#nameForm button');
+  await expect(q.getByText('Hi, Ravi')).toBeVisible();
 });
