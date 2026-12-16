@@ -114,14 +114,6 @@ Firebase → Authentication → Settings → **Authorized domains**, or Google s
 - **Past meetings:** listed on the home page for signed-in hosts. They're deleted 30 days after creation, so **export the CSV** if you need the results.
   Cleanup runs when a host opens the home page (there's no server to run it on a timer).
 
-## Host's choice (announce any name)
-Each category has **🎤 Announce…**. Pick any option and click **Announce winner**: every screen gets the same
-3-2-1 countdown and confetti, ending on the name you chose, **whatever the votes say**. It also works on a category that was
-never opened for voting (save it as a draft, then announce). Useful for jury awards and special mentions.
-- No vote numbers are shown for an announcement.
-- If your pick isn't the voting leader, you get a warning first ("The voting leader is X…").
-- Your dashboard marks it **Announced by host**. **Reveal again** replays the last reveal or announcement exactly as it was.
-
 ## Install as an app (phones and computers)
 LiveVote is an installable web app: it gets a home-screen icon and opens full-screen like a normal app,
 with no app store needed. Updates arrive automatically.

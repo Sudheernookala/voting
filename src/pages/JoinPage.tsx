@@ -122,7 +122,7 @@ function Voting({ base, uid, title, me }: { base: string; uid: string; title: st
         const places = c.reveal?.places ?? [];
         return (
           <div className="card small" key={cid}>
-            <b>{c.title}</b>{!(c.reveal?.manual && !mine.length) && <> — {mine.length ? `you voted for ${mine.join(', ')}` : 'you did not vote'} · voting closed</>}
+            <b>{c.title}</b> — {mine.length ? `you voted for ${mine.join(', ')}` : 'you did not vote'} · voting closed
             {places.length > 1 ? (
               <div className="winner podium-box" style={{ marginTop: 8 }}>
                 {places.map(p => <div key={p.place}>{medal(p.place)} {ordinal(p.place)}: {(p.ids ?? []).map(id => c.options?.[id]?.label).join(' & ')}</div>)}
