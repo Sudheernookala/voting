@@ -59,8 +59,8 @@ export function AnnounceOverlay({ cat, serverNow, onClose }: { cat: Category; se
           </>
         ) : (
           <div className="reveal-step">
+            <p className="reveal-lead announce-heading top">{heading}</p>
             <img className="reveal-photo" src={PHOTO} alt="Baby girl" />
-            <p className="reveal-lead announce-heading">{heading}</p>
             <p className="reveal-name">{name}</p>
             <div style={{ height: 22 }} />
           </div>

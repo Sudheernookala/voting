@@ -119,7 +119,7 @@ Each category also has **🎤 Announce…**, a separate copy of the reveal scree
 every screen shows "And the winner is… 3, 2, 1" then the baby girl picture (`public/images/baby-girl.jpg`; replace that file to change it) and that name with confetti, **whatever the votes say**.
 - It doesn't touch voting or results: the category stays open, closed or draft as it was, and **🏆 Reveal winner** still works exactly as before.
 - It works for categories never opened for voting (jury awards, special mentions).
-- **Text shown on screen:** type your own heading in the Announce panel (default **"Name is"**). It replaces the category title and "And the winner is", and shows during the countdown and above the name. The last text you used is remembered.
+- **Text shown on screen:** type your own heading in the Announce panel (default **"నా పేరు"**, "My name"). It replaces the category title and "And the winner is": shown during the countdown, then at the top above the picture and the name. The last text you used is remembered.
 - No vote numbers are shown. You get a warning if your pick isn't the voting leader. Participants see it under **🎤 Announcements**.
 - Stored separately in the database (`categories/<id>/announce`).
 

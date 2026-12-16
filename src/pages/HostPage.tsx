@@ -274,7 +274,7 @@ function CategoryCard({ code, cid, cat, ballots, voters, voterCount }: {
           <label htmlFor={`annHeading-${cid}`} style={{ marginTop: 0 }}>Text shown on screen</label>
           <input id={`annHeading-${cid}`} className="ann-heading" maxLength={80} placeholder={DEFAULT_ANNOUNCE_HEADING}
             value={heading} onChange={e => setHeading(e.target.value)} />
-          <p className="small muted" style={{ margin: '4px 0 10px' }}>Appears above the name, e.g. “Name is”, “Our little princess is”.</p>
+          <p className="small muted" style={{ margin: '4px 0 10px' }}>Appears above the name, e.g. “నా పేరు”, “Name is”.</p>
           <div className="announce-options">
             {sortedOptions(cat).map(o => (
               <label key={o.id} className={`announce-opt${pick === o.id ? ' sel' : ''}`}>

@@ -14,7 +14,7 @@ export interface Reveal {
 /** Host's own choice, shown with a countdown. Separate from `reveal` (which comes from votes). */
 export interface Announce { at: number; winner: string; heading?: string }
 /** Default text on the Announce screen, shown above the chosen name. */
-export const DEFAULT_ANNOUNCE_HEADING = 'Name is';
+export const DEFAULT_ANNOUNCE_HEADING = 'నా పేరు'; // "My name" in Telugu
 export interface Category {
   title: string; status: Status; createdAt: number;
   options: Record<string, Option>;

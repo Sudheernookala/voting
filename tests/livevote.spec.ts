@@ -362,9 +362,12 @@ test("announce (host's choice) is separate: own countdown, doesn't touch voting 
   await expect.poll(() => warning).toContain('The voting leader is Priya');
 
   // countdown then the chosen name on every screen, no vote numbers
-  await expect(a.locator('.reveal.announce')).toContainText('Name is…');            // default text during the countdown
+  await expect(a.locator('.reveal.announce')).toContainText('నా పేరు…');            // default text during the countdown
   await expect(a.locator('.reveal.announce .reveal-name')).toHaveText('Kiran', { timeout: 8000 });
-  await expect(a.locator('.reveal.announce .announce-heading')).toHaveText('Name is'); // shown above the name
+  await expect(a.locator('.reveal.announce .announce-heading')).toHaveText('నా పేరు'); // shown at the top
+  // order on screen: text, then picture, then the name
+  expect(await a.locator('.reveal.announce .reveal-step > *').evaluateAll(els => els.slice(0, 3).map(e => e.className))).toEqual(
+    ['reveal-lead announce-heading top', 'reveal-photo', 'reveal-name']);
   await expect(a.locator('.reveal.announce')).not.toContainText('Best Speaker');      // the category title isn't shown
   const photo = a.locator('.reveal.announce img.reveal-photo');
   await expect(photo).toBeVisible();                                         // baby girl picture instead of the cup
