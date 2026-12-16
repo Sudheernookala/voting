@@ -7,7 +7,7 @@ import { useLive, useServerNow, useToast } from '../hooks';
 import { RevealOverlay, useRevealQueue } from '../components/RevealOverlay';
 import { People } from '../components/People';
 import {
-  BASE, computeResults, exportCsv, maxPicks, medal, niceError, ordinal, placesToShow, plural, randHex, rankPlaces, revealWinner,
+  BASE, announceWinner, computeResults, exportCsv, replayReveal, sortedOptions, maxPicks, medal, niceError, ordinal, placesToShow, plural, randHex, rankPlaces, revealWinner,
   type Ballot, type Category, type Feedback, type FeedbackResponse, type MeetingSettings, type Voter,
 } from '../lib';
 
@@ -226,6 +226,20 @@ function CategoryCard({ code, cid, cat, ballots, voters, voterCount }: {
     if (confirm(msg)) act(() => revealWinner(code, cid, cat, res));
   };
 
+  // Host's choice: pick any option and reveal it with the same countdown.
+  const [announcing, setAnnouncing] = useState(false);
+  const [pick, setPick] = useState('');
+  const doAnnounce = () => {
+    if (!pick) return toast('Choose who to announce', true);
+    const leaders = res.winners.map(w => w.id);
+    const differs = res.total > 0 && !leaders.includes(pick);
+    const msg = differs
+      ? `The voting leader is ${res.winners.map(w => w.label).join(' & ')}. Participants will see ${label(pick)} as the winner. Continue?`
+      : `Announce ${label(pick)} as the winner on every screen?${cat.status === 'open' ? ' This also closes voting.' : ''}`;
+    if (!confirm(msg)) return;
+    act(async () => { await announceWinner(code, cid, pick); setAnnouncing(false); setPick(''); });
+  };
+
   const ranked = [...res.options].sort((a, b) => b.count - a.count || a.order - b.order);
   return (
     <div className="card">
@@ -233,18 +247,42 @@ function CategoryCard({ code, cid, cat, ballots, voters, voterCount }: {
         <h2 style={{ margin: 0 }}>{cat.title}</h2>
         {cat.status === 'open' ? <span className="badge open"><span className="pulse" />Live</span>
           : <span className={`badge ${cat.status}`}>{cat.status}</span>}
-        {cat.reveal && <span className="badge revealed">Winner revealed</span>}
+        {cat.reveal && <span className="badge revealed">{cat.reveal.manual ? 'Announced by host' : 'Winner revealed'}</span>}
         <span className="spacer" />
         {cat.status === 'open'
           ? <button className="btn sm" data-act="closed" data-id={cid} onClick={() => act(() => set(r(`${path}/status`), 'closed'))}>Close voting</button>
           : <button className="btn sm green" data-act="open" data-id={cid}
               onClick={() => act(() => update(r(path), { status: 'open', reveal: null }))}>{cat.status === 'draft' ? 'Start voting' : 'Reopen'}</button>}
-        {res.total > 0 && cat.status !== 'draft' && (
-          <button className="btn sm gold" data-reveal={cid} onClick={doReveal}>🏆 {cat.reveal ? 'Reveal again' : topN > 1 ? `Reveal top ${topN}` : 'Reveal winner'}</button>
+        {cat.reveal ? (
+          <button className="btn sm gold" data-replay={cid} onClick={() => act(() => replayReveal(code, cid))}>🏆 Reveal again</button>
+        ) : res.total > 0 && cat.status !== 'draft' && (
+          <button className="btn sm gold" data-reveal={cid} onClick={doReveal}>🏆 {topN > 1 ? `Reveal top ${topN}` : 'Reveal winner'}</button>
         )}
+        <button className="btn sm ghost" data-announce={cid} onClick={() => setAnnouncing(a => !a)}>🎤 Announce…</button>
         <button className="btn sm red" data-act="delete" data-id={cid}
           onClick={() => confirm('Delete this category? Its results will no longer be shown.') && act(() => remove(r(path)))}>Delete</button>
       </div>
+      {announcing && (
+        <div className="announce-panel" id={`announce-${cid}`}>
+          <b>Choose who to announce</b>
+          <p className="small muted" style={{ margin: '2px 0 8px' }}>Shown on every screen with the countdown. Vote numbers are not shown.</p>
+          <div className="announce-options">
+            {sortedOptions(cat).map(o => (
+              <label key={o.id} className={`announce-opt${pick === o.id ? ' sel' : ''}`}>
+                <input type="radio" name={`announce-${cid}`} value={o.id} checked={pick === o.id} onChange={() => setPick(o.id)} />
+                {o.label}
+              </label>
+            ))}
+          </div>
+          <div className="row" style={{ marginTop: 10 }}>
+            <button className="btn sm gold" data-announce-go={cid} disabled={!pick} onClick={doAnnounce}>🎤 Announce winner</button>
+            <button className="btn sm ghost" onClick={() => { setAnnouncing(false); setPick(''); }}>Cancel</button>
+          </div>
+        </div>
+      )}
+      {cat.reveal?.manual && (
+        <div className="winner announced">🎤 Announced: {(cat.reveal.winners ?? []).map(label).join(' & ')} <span className="muted small">(host's choice)</span></div>
+      )}
       <p className="muted small" style={{ margin: '6px 0 0' }}>
         <b>{plural(res.total, 'vote')}</b> received out of {voterCount} joined · {turnout}% turnout
         {mp > 1 && <><br />Multiple choice: up to {mp} per person · % = share of voters who picked it</>}

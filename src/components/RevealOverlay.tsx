@@ -86,9 +86,12 @@ export function RevealOverlay({ cat, serverNow, onClose }: { cat: Category; serv
             <div className="reveal-trophy">{multi ? '🥇' : '🏆'}</div>
             <p className="reveal-lead">{first!.ids.length > 1 ? "It's a tie!" : multi ? 'Winner' : ''}</p>
             <p className="reveal-name">{names(first!.ids).join(' & ')}</p>
-            <p className="reveal-meta">
-              {plural(first!.votes, 'vote')}{first!.ids.length > 1 ? ' each' : ''} · {plural(reveal.voters, 'voter')} took part
-            </p>
+            {!reveal.manual && (
+              <p className="reveal-meta">
+                {plural(first!.votes, 'vote')}{first!.ids.length > 1 ? ' each' : ''} · {plural(reveal.voters, 'voter')} took part
+              </p>
+            )}
+            {reveal.manual && <div style={{ height: 22 }} />}
             {lower.length > 0 && (
               <ul className="podium">
                 {[...lower].reverse().map(p => (

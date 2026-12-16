@@ -157,3 +157,11 @@ input:disabled { background: var(--bg); color: var(--muted); }
 .req { color: var(--red); }
 input[aria-invalid="true"] { border-color: var(--red); }
 .toggle-row { justify-content: center; font-weight: 600; font-size: .92rem; margin: 12px 0 0; }
+/* Host's-choice announcement */
+.announce-panel { margin: 12px 0 4px; padding: 12px 14px; border: 1.5px dashed var(--line); border-radius: 12px; background: var(--bg); }
+.announce-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.announce-opt { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 7px 12px; border-radius: 999px;
+  background: var(--card); border: 1.5px solid var(--line); font-weight: 600; cursor: pointer; }
+.announce-opt.sel { border-color: #f08c00; background: var(--amber-soft); }
+.announce-opt input { width: auto; margin: 0; }
+.winner.announced { background: var(--amber-soft); color: #8a5e00; }

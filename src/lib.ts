@@ -1,4 +1,4 @@
-import { get, query, orderByValue, endAt, limitToFirst, serverTimestamp, update } from 'firebase/database';
+import { get, query, orderByValue, endAt, limitToFirst, serverTimestamp, set, update } from 'firebase/database';
 import type { User } from 'firebase/auth';
 import { r } from './firebase';
 
@@ -10,6 +10,7 @@ export interface Place { place: number; ids: string[]; votes: number }
 export interface Reveal {
   at: number; winners: string[]; votes: number; voters: number;
   places?: Place[];        // multiple choice: top N (1st, 2nd, ...)
+  manual?: boolean;        // true = chosen by the host, not by votes (no vote numbers are shown)
 }
 export interface Category {
   title: string; status: Status; createdAt: number;
@@ -128,6 +129,17 @@ export const placesToShow = (c: Category) => maxPicks(c);
 
 export const ordinal = (n: number) => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 export const medal = (place: number) => ['🥇', '🥈', '🥉'][place - 1] || '🏅';
+
+/** Host's choice: reveals the selected option as the winner, whatever the votes say. */
+export const announceWinner = (code: string, catId: string, optionId: string) =>
+  update(r(`meetings/${code}/categories/${catId}`), {
+    status: 'closed',
+    reveal: { at: serverTimestamp(), winners: [optionId], votes: 0, voters: 0, manual: true },
+  });
+
+/** Plays the last reveal again on every screen (same result, new countdown). */
+export const replayReveal = (code: string, catId: string) =>
+  set(r(`meetings/${code}/categories/${catId}/reveal/at`), serverTimestamp());
 
 /** Closes voting and publishes the result, which triggers the reveal animation on every screen. */
 export const revealWinner = (code: string, catId: string, cat: Category, res: Results) => {

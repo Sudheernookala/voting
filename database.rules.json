@@ -135,6 +135,9 @@
                     ".validate": false
                   }
                 }
+              },
+              "manual": {
+                ".validate": "newData.isBoolean()"
               }
             }
           }
