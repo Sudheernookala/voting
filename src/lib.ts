@@ -12,7 +12,9 @@ export interface Reveal {
   places?: Place[];        // multiple choice: top N (1st, 2nd, ...)
 }
 /** Host's own choice, shown with a countdown. Separate from `reveal` (which comes from votes). */
-export interface Announce { at: number; winner: string }
+export interface Announce { at: number; winner: string; heading?: string }
+/** Default text on the Announce screen, shown above the chosen name. */
+export const DEFAULT_ANNOUNCE_HEADING = 'Name is';
 export interface Category {
   title: string; status: Status; createdAt: number;
   options: Record<string, Option>;
@@ -133,8 +135,10 @@ export const ordinal = (n: number) => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 2
 export const medal = (place: number) => ['🥇', '🥈', '🥉'][place - 1] || '🏅';
 
 /** Host's choice: plays the countdown on every screen and shows the selected name. Doesn't change voting. */
-export const announceWinner = (code: string, catId: string, optionId: string) =>
-  set(r(`meetings/${code}/categories/${catId}/announce`), { at: serverTimestamp(), winner: optionId });
+export const announceWinner = (code: string, catId: string, optionId: string, heading: string) =>
+  set(r(`meetings/${code}/categories/${catId}/announce`), {
+    at: serverTimestamp(), winner: optionId, heading: heading.trim().slice(0, 80) || DEFAULT_ANNOUNCE_HEADING,
+  });
 
 /** Closes voting and publishes the result, which triggers the reveal animation on every screen. */
 export const revealWinner = (code: string, catId: string, cat: Category, res: Results) => {

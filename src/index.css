@@ -170,3 +170,5 @@ input[aria-invalid="true"] { border-color: var(--red); }
 .reveal-photo { display: block; height: clamp(13rem, 42vh, 24rem); width: auto; max-width: 80vw; object-fit: cover; margin: 0 auto 10px;
   border-radius: 22px; border: 4px solid #ffb8d6; box-shadow: 0 10px 40px rgba(0,0,0,.45); background: #fff; animation: pop .7s ease-out; }
 @media (prefers-reduced-motion: reduce) { .reveal-photo { animation: none; } }
+.announce-heading { margin: 6px 0 0; }
+.ann-heading { margin-bottom: 0; }

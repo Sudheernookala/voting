@@ -8,7 +8,7 @@ import { RevealOverlay, useRevealQueue } from '../components/RevealOverlay';
 import { AnnounceOverlay, useAnnounceQueue } from '../components/AnnounceOverlay';
 import { People } from '../components/People';
 import {
-  BASE, announceWinner, computeResults, exportCsv, sortedOptions, maxPicks, medal, niceError, ordinal, placesToShow, plural, randHex, rankPlaces, revealWinner,
+  BASE, DEFAULT_ANNOUNCE_HEADING, announceWinner, computeResults, exportCsv, sortedOptions, maxPicks, medal, niceError, ordinal, placesToShow, plural, randHex, rankPlaces, revealWinner,
   type Ballot, type Category, type Feedback, type FeedbackResponse, type MeetingSettings, type Voter,
 } from '../lib';
 
@@ -232,15 +232,18 @@ function CategoryCard({ code, cid, cat, ballots, voters, voterCount }: {
   // Host's choice (separate from the reveal above): pick any option and announce it with a countdown.
   const [announcing, setAnnouncing] = useState(false);
   const [pick, setPick] = useState('');
+  const [heading, setHeading] = useState(() => localStorage.getItem('announceHeading') || DEFAULT_ANNOUNCE_HEADING);
   const doAnnounce = () => {
     if (!pick) return toast('Choose who to announce', true);
     const leaders = res.winners.map(w => w.id);
     const differs = res.total > 0 && !leaders.includes(pick);
     const msg = differs
-      ? `The voting leader is ${res.winners.map(w => w.label).join(' & ')}. Participants will see ${label(pick)} announced as the winner. Continue?`
-      : `Announce ${label(pick)} as the winner on every screen?`;
+      ? `The voting leader is ${res.winners.map(w => w.label).join(' & ')}. Participants will see ${label(pick)} announced. Continue?`
+      : `Announce ${label(pick)} on every screen?`;
     if (!confirm(msg)) return;
-    act(async () => { await announceWinner(code, cid, pick); setAnnouncing(false); setPick(''); });
+    const text = heading.trim() || DEFAULT_ANNOUNCE_HEADING;
+    localStorage.setItem('announceHeading', text); // remembered for next time
+    act(async () => { await announceWinner(code, cid, pick, text); setAnnouncing(false); setPick(''); });
   };
 
   const ranked = [...res.options].sort((a, b) => b.count - a.count || a.order - b.order);
@@ -268,6 +271,10 @@ function CategoryCard({ code, cid, cat, ballots, voters, voterCount }: {
         <div className="announce-panel">
           <b>Choose who to announce</b>
           <p className="small muted" style={{ margin: '2px 0 8px' }}>Shown on every screen with a 3-2-1 countdown. Doesn't change voting or results.</p>
+          <label htmlFor={`annHeading-${cid}`} style={{ marginTop: 0 }}>Text shown on screen</label>
+          <input id={`annHeading-${cid}`} className="ann-heading" maxLength={80} placeholder={DEFAULT_ANNOUNCE_HEADING}
+            value={heading} onChange={e => setHeading(e.target.value)} />
+          <p className="small muted" style={{ margin: '4px 0 10px' }}>Appears above the name, e.g. “Name is”, “Our little princess is”.</p>
           <div className="announce-options">
             {sortedOptions(cat).map(o => (
               <label key={o.id} className={`announce-opt${pick === o.id ? ' sel' : ''}`}>
@@ -277,7 +284,7 @@ function CategoryCard({ code, cid, cat, ballots, voters, voterCount }: {
             ))}
           </div>
           <div className="row" style={{ marginTop: 10 }}>
-            <button className="btn sm gold" data-announce-go={cid} disabled={!pick} onClick={doAnnounce}>🎤 Announce winner</button>
+            <button className="btn sm gold" data-announce-go={cid} disabled={!pick} onClick={doAnnounce}>🎤 Announce</button>
             <button className="btn sm ghost" onClick={() => { setAnnouncing(false); setPick(''); }}>Cancel</button>
           </div>
         </div>

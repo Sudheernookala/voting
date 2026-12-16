@@ -362,8 +362,10 @@ test("announce (host's choice) is separate: own countdown, doesn't touch voting 
   await expect.poll(() => warning).toContain('The voting leader is Priya');
 
   // countdown then the chosen name on every screen, no vote numbers
-  await expect(a.locator('.reveal.announce')).toContainText('And the winner is…');
+  await expect(a.locator('.reveal.announce')).toContainText('Name is…');            // default text during the countdown
   await expect(a.locator('.reveal.announce .reveal-name')).toHaveText('Kiran', { timeout: 8000 });
+  await expect(a.locator('.reveal.announce .announce-heading')).toHaveText('Name is'); // shown above the name
+  await expect(a.locator('.reveal.announce')).not.toContainText('Best Speaker');      // the category title isn't shown
   const photo = a.locator('.reveal.announce img.reveal-photo');
   await expect(photo).toBeVisible();                                         // baby girl picture instead of the cup
   expect(await photo.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true); // image actually loaded
@@ -400,9 +402,12 @@ test('announce works for a category that was never opened for voting', async ({ 
   const c = card(host, 'Lifetime Achievement');
   await c.locator('[data-announce]').click();
   await c.locator('.announce-opt', { hasText: 'Meena' }).click();
+  await c.locator('.ann-heading').fill('Our little princess is');                   // host's own text
   host.once('dialog', d => d.accept());
   await c.locator('[data-announce-go]').click();
+  await expect(p.locator('.reveal.announce')).toContainText('Our little princess is…');
   await expect(p.locator('.reveal.announce .reveal-name')).toHaveText('Meena', { timeout: 8000 });
+  await expect(p.locator('.reveal.announce .announce-heading')).toHaveText('Our little princess is');
   await p.locator('.reveal').getByRole('button', { name: 'Close' }).click();
   await expect(p.locator('#announcements')).toContainText('Lifetime Achievement: Meena');
   await expect(c.locator('.badge.draft')).toBeVisible();   // still a draft: voting untouched

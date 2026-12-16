@@ -147,6 +147,9 @@
               },
               "$other": {
                 ".validate": false
+              },
+              "heading": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
               }
             }
           }

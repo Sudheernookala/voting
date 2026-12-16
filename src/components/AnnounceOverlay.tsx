@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import confetti from 'canvas-confetti';
 import type { Category } from '../lib';
+import { DEFAULT_ANNOUNCE_HEADING } from '../lib';
 
 const PHOTO = `${import.meta.env.BASE_URL}images/baby-girl.jpg`;
 
@@ -46,19 +47,20 @@ export function AnnounceOverlay({ cat, serverNow, onClose }: { cat: Category; se
   }, [done]);
 
   const name = cat.options?.[announce.winner]?.label ?? '';
+  const heading = announce.heading || DEFAULT_ANNOUNCE_HEADING; // the host's own text, e.g. "Name is"
   const secondsLeft = Math.max(1, Math.min(3, Math.ceil((endsAt - now) / 1000)));
   return (
     <div className="reveal announce" role="dialog" aria-modal="true" aria-live="assertive">
       <div className="reveal-inner">
-        <p className="reveal-kicker">{cat.title}</p>
         {!done ? (
           <>
-            <p className="reveal-lead">And the winner is…</p>
+            <p className="reveal-lead announce-heading">{heading}…</p>
             <div className="reveal-count" key={secondsLeft}>{secondsLeft}</div>
           </>
         ) : (
           <div className="reveal-step">
             <img className="reveal-photo" src={PHOTO} alt="Baby girl" />
+            <p className="reveal-lead announce-heading">{heading}</p>
             <p className="reveal-name">{name}</p>
             <div style={{ height: 22 }} />
           </div>
